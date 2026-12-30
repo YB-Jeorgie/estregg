@@ -1,78 +1,424 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>estregg - Terminal Retro Space Game by YB-Jeorgie</title>
+
     <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🥚</text></svg>'>
+
     <meta name="google-site-verification" content="UWa9nBOIuN10hnKA49AtYHr9Z91xqxxEJJ2YWfmo_5k" />
-    
-    <!-- Google Structured Data (JSON-LD) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "estregg",
-      "applicationCategory": "GameApplication",
-      "operatingSystem": "Terminal / Console (Linux, macOS, Windows, Termux)",
-      "downloadUrl": "https://github.com/estregg-ybj",
-      "author": {
-        "@type": "Person",
-        "name": "YB-Jeorgie",
-        "url": "https://github.com/estregg-ybj"
-      },
-      "description": "A terminal-based galaxy exploration simulator featuring real space physics, dynamic black holes, 100 deep-space level systems, secret command console inputs, and keyboard navigation built natively in Python curses."
-    }
-    </script>
+
+    <meta name="description" content="ESTREGG - A Terminal Space Simulation Odyssey by YB-Jeorgie.">
 
     <style>
-        body { background-color: #050505; color: #00ff00; font-family: 'Courier New', Courier, monospace; padding: 40px; max-width: 800px; margin: 0 auto; line-height: 1.6; }
-        h1 { font-size: 3.5rem; text-shadow: 0 0 10px #00ff00; text-align: center; margin-bottom: 5px; }
-        .version-badge { text-align: center; color: #ff00ff; font-weight: bold; margin-bottom: 10px; text-shadow: 0 0 5px #ff00ff; }
-        .subtitle { text-align: center; color: #88ff88; font-style: italic; margin-bottom: 40px; }
-        .box { border: 2px solid #00ff00; padding: 20px; background-color: #001100; box-shadow: 0 0 15px rgba(0, 255, 0, 0.2); margin-bottom: 30px; }
-        h2 { border-bottom: 1px dashed #00ff00; padding-bottom: 5px; color: #fff; }
-        ul { list-style-type: "⚡ "; padding-left: 20px; }
-        code { background: #002200; color: #ff00ff; padding: 2px 6px; font-weight: bold; }
-        pre { background: #000; border: 1px solid #00ff00; padding: 15px; color: #00ff00; overflow-x: auto; }
-        .btn { display: block; width: 250px; text-align: center; background: #00ff00; color: #000; padding: 12px; text-decoration: none; font-weight: bold; font-size: 1.2rem; margin: 30px auto; border-radius: 4px; box-shadow: 0 0 10px #00ff00; }
-        .btn:hover { background: #fff; color: #000; box-shadow: 0 0 15px #fff; }
+        body {
+            background-color: #050505;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            text-shadow: 0 0 10px #00ff00;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .version-badge {
+            text-align: center;
+            color: #ff00ff;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #88ff88;
+            font-style: italic;
+            margin-bottom: 40px;
+        }
+
+        .box {
+            border: 2px solid #00ff00;
+            padding: 20px;
+            background-color: #001100;
+            box-shadow: 0 0 15px rgba(0,255,0,.2);
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            border-bottom: 1px dashed #00ff00;
+            padding-bottom: 5px;
+            color: white;
+        }
+
+        ul {
+            list-style-type: "⚡ ";
+            padding-left: 20px;
+        }
+
+        code {
+            background: #002200;
+            color: #ff00ff;
+            padding: 2px 6px;
+            font-weight: bold;
+        }
+
+        pre {
+            background: #000;
+            border: 1px solid #00ff00;
+            padding: 15px;
+            color: #00ff00;
+            overflow-x: auto;
+        }
+
+        .btn {
+            display: block;
+            width: 250px;
+            text-align: center;
+            background: #00ff00;
+            color: #000;
+            padding: 12px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 30px auto;
+            border-radius: 4px;
+        }
+
+        .btn:hover {
+            background: white;
+        }
+
+        /* INCIDENT PROTOCOL */
+
+        #incident-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            background: #000;
+            color: #ff2020;
+            padding: 25px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            font-family: "Courier New", monospace;
+        }
+
+        #incident-text {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+            line-height: 1.6;
+            text-shadow: 0 0 6px #ff0000;
+        }
+
+        #incident-status {
+            color: #ff5555;
+            margin-top: 20px;
+            animation: blink 1s infinite;
+        }
+
+        #incident-document {
+            display: none;
+            width: 100%;
+            height: calc(100vh - 100px);
+            border: 1px solid #ff2020;
+            background: #111;
+        }
+
+        #exit-hint {
+            display: none;
+            color: #ff5555;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
     </style>
 </head>
+
 <body>
 
     <h1>ESTREGG</h1>
-    <div class="version-badge">[ v1.2.2 - Update Released ]</div>
-    <div class="subtitle">A Terminal Space Simulation Odyssey by YB-Jeorgie</div>
+
+    <div class="version-badge">
+        [ v1.2.2 - Update Released ]
+    </div>
+
+    <div class="subtitle">
+        A Terminal Space Simulation Odyssey by YB-Jeorgie
+    </div>
 
     <div class="box">
         <h2>About the Game</h2>
-        <p><strong>estregg</strong> is an open-source terminal ASCII game designed for Python Curses console environments. Pilot your rocket through 100 generated starfields, track down uncharted planets, navigate black holes, deploy secret command sequences, and inspect celestial star masses across Linux, macOS, Windows, and Termux environments.</p>
+
+        <p>
+            <strong>estregg</strong> is an open-source terminal ASCII game
+            designed for Python Curses console environments. Pilot your
+            rocket through 100 generated starfields, track down uncharted
+            planets, navigate black holes, deploy secret command sequences,
+            and inspect celestial star masses across Linux, macOS, Windows,
+            and Termux environments.
+        </p>
     </div>
 
     <div class="box">
         <h2>Features & v1.1.8 - v1.2.2 Core Updates</h2>
+
         <ul>
-            <li><strong>100 Planetary Levels:</strong> Traverse through 100 unique star systems complete with dynamic warp portals and victory sequences.</li>
-            <li><strong>Secret Terminal Engine (Ctrl + E):</strong> In-game secret command prompt supporting cheat parameters, warp calls, and dev commands, like the main 3, "last level", "jeorgie", and "help". I have now Added new commands!, like: "eamp", "estregg --multiverse", and "mpt".</li>
-            <li><strong>Star Scanner Integration (R):</strong> Real-time stellar mass, solar radius, and star classification telemetry panel overlay.</li>
-            <li><strong>Orbital & Black Hole Physics:</strong> Dynamic gravity loops, wormholes, and black hole event horizons built into the Python Curses game core.</li>
-            <li><strong>Saved Progress & Telemetry (V / P / Ctrl + S):</strong> In-game progress saving, settings configuration, and quick-save state handlers.</li>
-            <li><strong>Version Command (estregg --v):</strong> You can now see what Version Is Estregg!.</li>
-            <li><strong>Added "Press Keys" Commands:</strong> You can now Have Easter eggs Activated by Keyboard! (tut on readme.md).</li>
+            <li><strong>100 Planetary Levels:</strong>
+                Traverse through 100 unique star systems complete with
+                dynamic warp portals and victory sequences.</li>
+
+            <li><strong>Secret Terminal Engine (Ctrl + E):</strong>
+                In-game secret command prompt supporting cheat parameters,
+                warp calls, and developer commands.</li>
+
+            <li><strong>Star Scanner Integration (R):</strong>
+                Real-time stellar mass, solar radius, and star classification
+                telemetry panel overlay.</li>
+
+            <li><strong>Orbital & Black Hole Physics:</strong>
+                Dynamic gravity loops, wormholes, and black hole event
+                horizons built into the Python Curses game core.</li>
+
+            <li><strong>Saved Progress & Telemetry (V / P / Ctrl + S):</strong>
+                In-game progress saving, settings configuration, and
+                quick-save state handlers.</li>
+
+            <li><strong>Version Command (estregg --v):</strong>
+                View the current ESTREGG version.</li>
+
+            <li><strong>Added "Press Keys" Commands:</strong>
+                Easter eggs activated by keyboard.</li>
         </ul>
     </div>
 
     <div class="box">
         <h2>How to Install & Run</h2>
-        <p>Ensure you have <code>pipx</code> set up on your machine, then install and launch directly from your terminal:</p>
-        <pre>pipx install estregg-ybj<br>estregg</pre>
-        <p>To upgrade an existing installation to v1.2.2 (or above) Run:</p>
+
+        <p>
+            Ensure you have pipx installed, then run:
+        </p>
+
+        <pre>pipx install estregg-ybj
+estregg</pre>
+
+        <p>To upgrade:</p>
+
         <pre>pipx upgrade estregg-ybj</pre>
-        <p>For complete installation options (including Termux setup), click the button below:</p>
     </div>
 
-    <a href="https://github.com/YB-Jeorgie/estregg-ybj" class="btn">Go To Estregg-ybj Repo</a>
+    <a href="https://github.com/YB-Jeorgie/estregg-ybj"
+       class="btn">
+        Go To Estregg-ybj Repo
+    </a>
+
+
+    <!-- SECRET INCIDENT SCREEN -->
+
+    <div id="incident-screen">
+
+        <div id="incident-text"></div>
+
+        <div id="incident-status">
+            [ PROCESSING INCIDENT RECORD... ]
+        </div>
+
+        <iframe
+            id="incident-document"
+            title="Fictional Incident Report">
+        </iframe>
+
+        <div id="exit-hint">
+            PRESS CTRL + X TO EXIT
+        </div>
+
+    </div>
+
+
+    <script>
+
+        const incidentScreen =
+            document.getElementById("incident-screen");
+
+        const incidentText =
+            document.getElementById("incident-text");
+
+        const incidentStatus =
+            document.getElementById("incident-status");
+
+        const incidentDocument =
+            document.getElementById("incident-document");
+
+        const exitHint =
+            document.getElementById("exit-hint");
+
+
+        const disclaimer = `DISCLAIMER — SUBJECT AND AUTHOR INFORMATION
+
+This document is a fictional work created by YB-Jeorgie for creative, entertainment, and storytelling purposes only.
+
+The events, biological anomalies, infection classifications, personnel, and incident descriptions contained herein are fictional and do not represent actual events, medical conditions, or official Philippine National Police investigations.
+
+Jeorge G. Micat/YB-Jeorgie is the creator and author of this fictional report. Any resemblance to actual persons, institutions, incidents, or records is coincidental.
+
+NO ACTUAL INFORMATION, INFECTION, CASUALTIES, OR BIOLOGICAL THREAT ARE REAL AND NOT BEING REPORTED. (Birthdates Included for More Intensity)
+
+This document must not be presented or distributed as an authentic government-issued record.`;
+
+
+        let protocolActive = false;
+        let animationFrame = null;
+        let delayTimer = null;
+
+
+        function startIncidentProtocol() {
+
+            if (protocolActive) return;
+
+            protocolActive = true;
+
+            incidentScreen.style.display = "block";
+
+            incidentText.style.display = "block";
+            incidentText.textContent = "";
+
+            incidentDocument.style.display = "none";
+
+            incidentStatus.style.display = "block";
+            incidentStatus.style.display = "none";
+            
+            exitHint.style.display = "none";
+
+            const duration = 60000;
+            const startTime = performance.now();
+
+            function typeWriter(currentTime) {
+
+                if (!protocolActive) return;
+
+                const elapsed = currentTime - startTime;
+
+                const progress = Math.min(
+                    elapsed / duration,
+                    1
+                );
+
+                const characters = Math.floor(
+                    progress * disclaimer.length
+                );
+
+                incidentText.textContent =
+                    disclaimer.substring(0, characters);
+
+                if (progress < 1) {
+
+                    animationFrame =
+                        requestAnimationFrame(typeWriter);
+
+                } else {
+
+                    incidentText.textContent = disclaimer;
+
+                    incidentStatus.textContent =
+                        "[ DISCLAIMER COMPLETE. OPENING DOCUMENT IN 5 SECONDS... ]";
+
+                    delayTimer = setTimeout(
+                        openIncidentDocument,
+                        5000
+                    );
+                }
+            }
+
+            animationFrame =
+                requestAnimationFrame(typeWriter);
+        }
+
+
+        function openIncidentDocument() {
+
+            if (!protocolActive) return;
+
+            incidentStatus.style.display = "none";
+            incidentText.style.display = "none";
+
+         const pdfURL =
+"https://github.com/YB-Jeorgie/estregg/releases/download/incident-report-v1/PNP_Incident_Report_CST-ZMB-2026-1228-05X.pdf";
+
+incidentDocument.src =
+"https://docs.google.com/gview?embedded=true&url=" +
+encodeURIComponent(pdfURL);
+
+            incidentDocument.style.display = "block";
+
+            exitHint.style.display = "block";
+        }
+
+
+        function exitIncidentProtocol() {
+
+            if (!protocolActive) return;
+
+            protocolActive = false;
+
+            cancelAnimationFrame(animationFrame);
+            clearTimeout(delayTimer);
+
+            incidentDocument.src = "about:blank";
+
+            incidentScreen.style.display = "none";
+
+            incidentText.textContent = "";
+
+            incidentDocument.style.display = "none";
+
+            incidentStatus.style.display = "block";
+
+            exitHint.style.display = "none";
+        }
+
+
+        document.addEventListener("keydown", function(event) {
+
+            const key = event.key.toLowerCase();
+
+            // Activate disclaimer
+            if (
+                (event.ctrlKey && key === "h") ||
+                (event.altKey && event.shiftKey && key === "h")
+            ) {
+
+                event.preventDefault();
+
+                startIncidentProtocol();
+            }
+
+            // Exit incident screen
+            if (
+                event.ctrlKey &&
+                key === "x" &&
+                protocolActive
+            ) {
+
+                event.preventDefault();
+
+                exitIncidentProtocol();
+            }
+
+        });
+
+    </script>
 
 </body>
 </html>
